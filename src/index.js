@@ -39,9 +39,23 @@ function dateIssue(value) {
   return day >= 1 && day <= daysInMonth(year, month) ? null : 'INVALID_DATE';
 }
 
+function exceedsDecimalLimit(text, limit) {
+  const unsigned = text.replace(/^[+-]/, '');
+  const [rawInt = '0', frac = ''] = unsigned.split('.');
+  const intPart = rawInt.replace(/^0+(?=\d)/, '') || '0';
+  const limitStr = String(limit);
+  if (intPart.length !== limitStr.length) return intPart.length > limitStr.length;
+  if (intPart !== limitStr) return intPart > limitStr;
+  return /[1-9]/.test(frac);
+}
+
 function coordinateIssue(value, limit) {
   // Decimal degrees only: do not coerce booleans, blanks, hex, or DMS.
-  if (typeof value === 'string' && !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value.trim())) return 'INVALID_DECIMAL';
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed)) return 'INVALID_DECIMAL';
+    return exceedsDecimalLimit(trimmed, limit) ? 'OUT_OF_RANGE' : null;
+  }
   const number = Number(value);
   if (!Number.isFinite(number)) return 'INVALID_DECIMAL';
   return Math.abs(number) <= limit ? null : 'OUT_OF_RANGE';

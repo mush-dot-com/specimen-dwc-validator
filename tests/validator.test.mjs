@@ -110,3 +110,29 @@ test('invalid headers, negative zero, scientific notation, and JS Number precisi
   // Documented IEEE 754 JS Number precision limit: '90.0000000000000001' rounds to 90 in Number().
   assert.deepEqual(issues([header, ['X', '', '90.0001', 0]]), [at(2, 3, 'decimalLatitude', 'OUT_OF_RANGE')]);
 });
+test('issue #1: decimal strings just outside coordinate bounds report OUT_OF_RANGE', () => {
+  assert.deepEqual(
+    issues([
+      ['occurrenceID', 'decimalLatitude', 'decimalLongitude'],
+      ['DEMO', '90.0000000000000001', '0'],
+    ]),
+    [at(2, 2, 'decimalLatitude', 'OUT_OF_RANGE')],
+  );
+  for (const [lat, lon, col, field] of [
+    ['-90.0000000000000001', '0', 3, 'decimalLatitude'],
+    ['+90.0000000000000001', '0', 3, 'decimalLatitude'],
+    ['0', '180.0000000000000001', 4, 'decimalLongitude'],
+    ['0', '-180.0000000000000001', 4, 'decimalLongitude'],
+  ]) {
+    assert.deepEqual(issues([header, ['DEMO', '', lat, lon]]), [at(2, col, field, 'OUT_OF_RANGE')], `${lat}, ${lon}`);
+  }
+  for (const [lat, lon] of [
+    ['90.0000000000000000', '180.0000000000000000'],
+    ['-90.0000000000000000', '-180.0000000000000000'],
+    ['00090.000', '00180.000'],
+    [90, 180],
+    [-90, -180],
+  ]) {
+    assert.deepEqual(issues([header, ['DEMO', '', lat, lon]]), [], `${lat}, ${lon}`);
+  }
+});

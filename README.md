@@ -7,7 +7,7 @@ Check selected Darwin Core fields in a table with a header row.
 ## Install and use
 
 ```sh
-npm install https://github.com/mush-dot-com/specimen-dwc-validator/archive/refs/tags/v0.1.0.tar.gz
+npm install https://github.com/mush-dot-com/specimen-dwc-validator/archive/refs/tags/v0.1.1.tar.gz
 ```
 
 ```js
