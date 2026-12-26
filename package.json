@@ -1,0 +1,30 @@
+{
+  "name": "specimen-dwc-validator",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Check selected Darwin Core fields in a table with a header row.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mush-dot-com/specimen-dwc-validator.git"
+  },
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "*.d.ts",
+    "examples/basic.mjs",
+    "README.ja.md",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
